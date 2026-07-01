@@ -148,51 +148,6 @@ new_autocmd('FileType', {
   desc = "Proper 'formatoptions'",
 })
 
--- Diagnostics
---
--- Neovim has built-in support for showing diagnostic messages. This
--- configures a more conservative display while still being useful.
--- See `:h vim.diagnostic` and `:h vim.diagnostic.config()`.
--- Use `later()` to avoid sourcing `vim.diagnostic` on startup
-later(function()
-  vim.diagnostic.config({
-    -- Show signs on top of any other sign, but only for warnings and errors
-    --- @type vim.diagnostic.Opts.Signs
-    signs = {
-      priority = 9999,
-      severity = {
-        min = vim.diagnostic.severity.WARN,
-        max = vim.diagnostic.severity.ERROR,
-      },
-    },
-    -- Show all diagnostics as underline (for their messages type `<Leader>ld`)
-    --- @type vim.diagnostic.Opts.Underline
-    underline = {
-      severity = {
-        min = vim.diagnostic.severity.HINT,
-        max = vim.diagnostic.severity.ERROR,
-      },
-    },
-    -- Show more details immediately for errors on the current line
-    --- @type vim.diagnostic.Opts.VirtualLines
-    virtual_lines = {
-      current_line = false,
-    },
-    --- @type vim.diagnostic.Opts.VirtualText
-    virtual_text = {
-      current_line = true,
-      severity = {
-        min = vim.diagnostic.severity.ERROR,
-        max = vim.diagnostic.severity.ERROR,
-      },
-    },
-    -- Don't update diagnostics when typing
-    update_in_insert = false,
-  })
-end)
-
-os.setlocale('C')
-
 if vim.uv.os_uname().sysname == 'Windows_NT' then
   vim.o.shell = vim.fn.executable('pwsh') == 1 and 'pwsh'
     or vim.fn.executable('powershell') == 1 and 'powershell'
