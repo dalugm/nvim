@@ -11,9 +11,8 @@ local now_if_args = vim.fn.argc(-1) > 0 and now or later
 
 --- Define custom autocommand group and helper to create an autocommand.
 --- Autocommands are Neovim's way to define actions that are executed on events
---- (like creating a buffer, setting an option, etc.).
+--- (like creating a buffer, setting an option, etc. `:help autocommand`).
 ---
---- @see `:help autocommand`
 --- @see vim.api.nvim_del_autocmd
 --- @param event vim.api.keyset.events|vim.api.keyset.events[] Event(s) that will trigger the handler (`callback` or `command`).
 --- @param opts vim.api.keyset.create_autocmd Options dict:
@@ -159,17 +158,33 @@ later(function()
   vim.diagnostic.config({
     -- Show signs on top of any other sign, but only for warnings and errors
     --- @type vim.diagnostic.Opts.Signs
-    signs = { priority = 9999, severity = { min = 'WARN', max = 'ERROR' } },
+    signs = {
+      priority = 9999,
+      severity = {
+        min = vim.diagnostic.severity.WARN,
+        max = vim.diagnostic.severity.ERROR,
+      },
+    },
     -- Show all diagnostics as underline (for their messages type `<Leader>ld`)
     --- @type vim.diagnostic.Opts.Underline
-    underline = { severity = { min = 'HINT', max = 'ERROR' } },
+    underline = {
+      severity = {
+        min = vim.diagnostic.severity.HINT,
+        max = vim.diagnostic.severity.ERROR,
+      },
+    },
     -- Show more details immediately for errors on the current line
     --- @type vim.diagnostic.Opts.VirtualLines
-    virtual_lines = false,
+    virtual_lines = {
+      current_line = false,
+    },
     --- @type vim.diagnostic.Opts.VirtualText
     virtual_text = {
       current_line = true,
-      severity = { min = 'ERROR', max = 'ERROR' },
+      severity = {
+        min = vim.diagnostic.severity.ERROR,
+        max = vim.diagnostic.severity.ERROR,
+      },
     },
     -- Don't update diagnostics when typing
     update_in_insert = false,
@@ -665,6 +680,8 @@ later(function()
   )
 end)
 
+later(function() require('mini.input').setup() end)
+
 later(function() require('mini.jump').setup() end)
 
 later(function() require('mini.jump2d').setup() end)
@@ -975,13 +992,14 @@ now_if_args(function()
   vim.lsp.enable({
     'clangd',
     'csharp_ls',
-    'emmylua_ls',
+    -- 'emmylua_ls',
     'fsautocomplete',
     'golangci_lint_ls',
     'gopls',
     'hls',
     'jdtls',
     'kotlin_lsp',
+    'lua_ls',
     'ocamllsp',
     'oxfmt',
     'oxlint',

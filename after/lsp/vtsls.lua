@@ -6,6 +6,7 @@ local vue_plugin = {
   configNamespace = 'typescript',
 }
 
+---@type vim.lsp.Config
 return {
   settings = { vtsls = { tsserver = { globalPlugins = { vue_plugin } } } },
   filetypes = {
