@@ -266,13 +266,13 @@ vim.keymap.set('c', '<C-E>', '<End>', { noremap = true, desc = 'Eol' })
 vim.keymap.set('c', '<C-D>', '<Delete>', { noremap = true, desc = 'Delete char' })
 vim.keymap.set('c', '<C-F>', '<Right>', { noremap = true, desc = 'Forward char' })
 vim.keymap.set('c', '<C-B>', '<Left>', { noremap = true, desc = 'Backward char' })
-vim.keymap.set('i', '<C-A>', '<Home>', { noremap = true, desc = 'Delete char' })
+vim.keymap.set('c', '<C-O>', '<C-F>', { noremap = true, desc = 'Command window' })
+
+vim.keymap.set('i', '<C-A>', '<Home>', { noremap = true, desc = 'Home' })
 vim.keymap.set('i', '<C-D>', '<Delete>', { noremap = true, desc = 'Delete char' })
-vim.keymap.set('i', '<C-E>', '<End>', { noremap = true, desc = 'Delete char' })
+vim.keymap.set('i', '<C-E>', '<End>', { noremap = true, desc = 'End' })
 vim.keymap.set('i', '<C-N>', '<Down>', { noremap = true, desc = 'Next line' })
 vim.keymap.set('i', '<C-P>', '<Up>', { noremap = true, desc = 'Prev line' })
-
-vim.keymap.set('c', '<C-O>', '<C-F>', { noremap = true, desc = 'Command' })
 
 vim.keymap.set('t', 'jk', '<C-\\><C-N>', { noremap = true, desc = 'Exit terminal INSERT mode' })
 
@@ -463,12 +463,6 @@ end)
 now_if_args(function()
   -- Makes `:h MiniMisc.put()` and `:h MiniMisc.put_text()` public
   misc.setup()
-
-  -- Change current working directory based on the current file path. It
-  -- searches up the file tree until the first root marker ('.git' or 'Makefile')
-  -- and sets their parent directory as a current directory.
-  -- This is helpful when simultaneously dealing with files from several projects.
-  misc.setup_auto_root()
 
   -- Restore latest cursor position on file open
   misc.setup_restore_cursor()
@@ -874,8 +868,6 @@ end)
 now_if_args(function()
   add({ 'https://github.com/neovim/nvim-lspconfig' })
 
-  local pickers = require('mini.extra').pickers
-
   new_autocmd('LspAttach', {
     pattern = '*',
     callback = function()
@@ -898,48 +890,52 @@ now_if_args(function()
       vim.keymap.set('n', '<Leader>ls', vim.lsp.buf.document_symbol, { noremap = true, desc = 'Symbol (document)' })
       vim.keymap.set('n', '<Leader>lt', vim.lsp.buf.type_definition, { noremap = true, desc = 'Type definition' })
 
-      vim.keymap.set(
-        'n',
-        '<Leader>ld',
-        function() pickers.lsp({ scope = 'definition' }) end,
-        { noremap = true, desc = 'Definition' }
-      )
-      vim.keymap.set(
-        'n',
-        '<Leader>lD',
-        function() pickers.lsp({ scope = 'declaration' }) end,
-        { noremap = true, desc = 'Declaration' }
-      )
-      vim.keymap.set(
-        'n',
-        '<Leader>lt',
-        function() pickers.lsp({ scope = 'type_definition' }) end,
-        { noremap = true, desc = 'Type definition' }
-      )
-      vim.keymap.set(
-        'n',
-        '<Leader>ls',
-        function() pickers.lsp({ scope = 'document_symbol' }) end,
-        { noremap = true, desc = 'Symbol (document)' }
-      )
-      vim.keymap.set(
-        'n',
-        '<Leader>lS',
-        function() pickers.lsp({ scope = 'workspace_symbol' }) end,
-        { noremap = true, desc = 'Symbol (workspace)' }
-      )
-      vim.keymap.set(
-        'n',
-        '<Leader>li',
-        function() pickers.lsp({ scope = 'implementation' }) end,
-        { noremap = true, desc = 'Implementation' }
-      )
-      vim.keymap.set(
-        'n',
-        '<Leader>lr',
-        function() pickers.lsp({ scope = 'references' }) end,
-        { noremap = true, desc = 'References' }
-      )
+      local ok, extra = pcall(require, 'mini.extra')
+      if ok then
+        local pickers = extra.pickers
+        vim.keymap.set(
+          'n',
+          '<Leader>ld',
+          function() pickers.lsp({ scope = 'definition' }) end,
+          { noremap = true, desc = 'Definition' }
+        )
+        vim.keymap.set(
+          'n',
+          '<Leader>lD',
+          function() pickers.lsp({ scope = 'declaration' }) end,
+          { noremap = true, desc = 'Declaration' }
+        )
+        vim.keymap.set(
+          'n',
+          '<Leader>lt',
+          function() pickers.lsp({ scope = 'type_definition' }) end,
+          { noremap = true, desc = 'Type definition' }
+        )
+        vim.keymap.set(
+          'n',
+          '<Leader>ls',
+          function() pickers.lsp({ scope = 'document_symbol' }) end,
+          { noremap = true, desc = 'Symbol (document)' }
+        )
+        vim.keymap.set(
+          'n',
+          '<Leader>lS',
+          function() pickers.lsp({ scope = 'workspace_symbol' }) end,
+          { noremap = true, desc = 'Symbol (workspace)' }
+        )
+        vim.keymap.set(
+          'n',
+          '<Leader>li',
+          function() pickers.lsp({ scope = 'implementation' }) end,
+          { noremap = true, desc = 'Implementation' }
+        )
+        vim.keymap.set(
+          'n',
+          '<Leader>lr',
+          function() pickers.lsp({ scope = 'references' }) end,
+          { noremap = true, desc = 'References' }
+        )
+      end
     end,
     desc = 'On LSP Attach',
   })
@@ -947,14 +943,14 @@ now_if_args(function()
   vim.lsp.enable({
     'clangd',
     'csharp_ls',
-    -- 'emmylua_ls',
+    'emmylua_ls',
     'fsautocomplete',
     'golangci_lint_ls',
     'gopls',
     'hls',
     'jdtls',
     'kotlin_lsp',
-    'lua_ls',
+    -- 'lua_ls',
     'ocamllsp',
     'oxfmt',
     'oxlint',
